@@ -1,0 +1,39 @@
+- name: Install WireGuard
+  hosts: tpot
+  become: true
+  become_method: sudo
+
+  vars:
+    ansible_port: 64295
+
+  tasks:
+    - name: Wait for SSH on new port
+      wait_for_connection:
+        timeout: 600
+
+    - name: Install WireGuard
+      apt:
+        name:
+          - wireguard
+        state: present
+        update_cache: true
+
+    - name: Create /etc/wireguard
+      file:
+        path: /etc/wireguard
+        state: directory
+        mode: "0700"
+
+    - name: Copy WireGuard config
+      copy:
+        src: "{{ playbook_dir }}/../files/wireguard/{{ wg_conf }}"
+        dest: /etc/wireguard/wg0.conf
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Enable and restart WireGuard
+      systemd:
+        name: wg-quick@wg0
+        enabled: true
+        state: restarted

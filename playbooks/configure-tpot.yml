@@ -44,6 +44,13 @@
         line: "TPOT_SITE={{ tpot_site }}"
         insertafter: '^TPOT_NAME='
 
+    - name: Set TPOT_IP_EXT in forwarder .env
+      lineinfile:
+        path: "{{ tpot_path }}/docker/forwarder/.env"
+        regexp: '^TPOT_IP_EXT='
+        line: "TPOT_IP_EXT={{ tpot_ip_ext }}"
+        insertafter: '^TPOT_SITE='
+
     - name: Stop T-Pot stack
       become_user: deployer
       command: docker compose down

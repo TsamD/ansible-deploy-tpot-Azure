@@ -1,0 +1,69 @@
+#####
+# Connexion Azure CLI
+#####
+az login
+
+
+
+#####
+# UAE
+####
+az vm create \
+  --resource-group UAE_group \
+  --name UAE \
+  --location uaenorth \
+  --zone 3 \
+  --image Ubuntu2404 \
+  --size Standard_D2s_v3 \
+  --admin-username deployer \
+  --public-ip-address UAE-ip \
+  --security-type TrustedLaunch \
+  --enable-secure-boot true \
+  --enable-vtpm true \
+  --ssh-key-name UAE_key \
+  --nsg-rule SSH
+
+az network nsg rule create \
+  --resource-group UAE_group \
+  --nsg-name UAENSG \
+  --name allow-tpot-ports \
+  --priority 900 \
+  --access Allow \
+  --direction Inbound \
+  --protocol Tcp \
+  --source-address-prefixes '*' \
+  --source-port-ranges '*' \
+  --destination-address-prefixes '*' \
+  --destination-port-ranges 21 80 443 2222 64295 64297
+
+
+#####
+# sweden
+#####
+az vm create \
+  --resource-group sweden_group \
+  --name sweden \
+  --location swedencentral \
+  --zone 3 \
+  --image Ubuntu2404 \
+  --size Standard_D2s_v3 \
+  --admin-username deployer \
+  --public-ip-address sweden-ip \
+  --security-type TrustedLaunch \
+  --enable-secure-boot true \
+  --enable-vtpm true \
+  --ssh-key-name sweden_key \
+  --nsg-rule SSH
+
+az network nsg rule create \
+  --resource-group sweden_group \
+  --nsg-name swedenNSG \
+  --name allow-tpot-ports \
+  --priority 900 \
+  --access Allow \
+  --direction Inbound \
+  --protocol Tcp \
+  --source-address-prefixes '*' \
+  --source-port-ranges '*' \
+  --destination-address-prefixes '*' \
+  --destination-port-ranges 21 80 443 2222 64295 64297

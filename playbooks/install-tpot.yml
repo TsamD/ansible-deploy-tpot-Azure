@@ -119,6 +119,9 @@
           -o StrictHostKeyChecking=yes
           -o PreferredAuthentications=publickey
           -o PasswordAuthentication=no
+          -o IdentitiesOnly=yes
+          -o ControlMaster=no
+          -o ControlPersist=no
 
     - name: Reset SSH connection
       meta: reset_connection
@@ -126,6 +129,19 @@
     - name: Wait for SSH on new port
       wait_for_connection:
         timeout: 600
+
+    - name: Give SSH time to settle
+      pause:
+        seconds: 60
+
+    - name: Wait for SSH port 64295 to stabilize
+      wait_for:
+        host: "{{ hostvars[inventory_hostname].ansible_host | default(inventory_hostname) }}"
+        port: 64295
+        state: started
+        timeout: 300
+      delegate_to: localhost
+
 
     - name: Wait for Elasticsearch to be healthy
       shell: docker inspect --format='{{ "{{.State.Health.Status}}" }}' elasticsearch
@@ -138,7 +154,7 @@
     - name: Wait for Kibana to be healthy
       shell: docker inspect --format='{{ "{{.State.Health.Status}}" }}' kibana
       register: kibana_health
-      retries: 40
+      retries: 140
       delay: 15
       until: kibana_health.stdout == "healthy"
       changed_when: false

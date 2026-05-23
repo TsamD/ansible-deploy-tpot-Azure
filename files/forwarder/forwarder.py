@@ -62,6 +62,7 @@ def build_event(source_name: str, payload: dict) -> dict:
     event["tpot_site"] = TPOT_SITE
     event["debug_marker"] = "NEW_FORMAT_OK"
     event["tpot_ip_ext"] = TPOT_IP_EXT
+    event["t-pot_ip_ext"] = TPOT_IP_EXT
     if "@timestamp" not in event and "timestamp" in event:
         event["@timestamp"] = event["timestamp"]
 
